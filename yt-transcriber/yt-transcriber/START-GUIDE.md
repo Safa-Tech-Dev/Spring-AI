@@ -1,4 +1,4 @@
-# DolphyAI: YouTube to Transcript to Professional Document
+# DolphoAI: YouTube to Transcript to Professional Document
 
 A web app built with **Java Spring Boot + Spring AI**. Paste a YouTube link, press Enter, and get:
 
