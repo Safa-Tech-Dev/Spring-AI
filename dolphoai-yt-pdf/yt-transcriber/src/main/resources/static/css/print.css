@@ -1,0 +1,13 @@
+/* "Print / Save as PDF" layout: only the document is printed */
+@media print {
+  .hero, .input-card, .steps, .status, .error-box, .result-head, .chips,
+  footer, #trPanel, #docPlaceholder { display: none !important; }
+
+  body { background: #fff; }
+  main { padding: 0; max-width: none; }
+  .result { border: 0; box-shadow: none; background: #fff; display: block; }
+  .panel { padding: 0; }
+  .paper { border: 0; box-shadow: none; max-width: none; padding: 0; }
+
+  @page { margin: 18mm; }
+}

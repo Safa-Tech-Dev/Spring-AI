@@ -1,0 +1,32 @@
+/* Page layout: hero banner, input card, main area, footer */
+.wrap { max-width: 940px; margin: 0 auto; }
+
+.hero {
+  background: linear-gradient(135deg, #0b1b4d 0%, #1d4ed8 55%, #06b6d4 100%);
+  color: #fff; padding: 22px 20px 120px;
+}
+.hero h1 { margin: 44px 0 8px; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; }
+.hero p { margin: 0; max-width: 620px; color: rgba(255, 255, 255, .85); font-size: 1.05rem; }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); font-size: 26px;
+}
+.brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: .2px; }
+.brand-name span { color: #67e8f9; }
+
+.input-card { margin: -64px auto 0; max-width: 940px; padding: 0 20px; position: relative; }
+.input-box {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); padding: 18px;
+}
+form { display: flex; gap: 10px; }
+
+main { max-width: 940px; margin: 0 auto; padding: 24px 20px 60px; }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 40px; }
+
+@media (max-width: 680px) {
+  form { flex-direction: column; }
+}

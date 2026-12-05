@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">The Grand Concierge - Travel &amp; Order Desk</title>
+
+    <!-- Prevent dark mode flash on initial load -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('concierge-theme') || 'system';
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = savedTheme === 'dark' || (savedTheme === 'system' && prefersDark);
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {
+                // Ignore storage access errors
+            }
+        })();
+    </script>
+
+    <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        classic: {
+                            50: '#FAF8F5',
+                            100: '#F4EFEA',
+                            200: '#E8DFD5',
+                            300: '#D5C7B7',
+                            400: '#B8A38E',
+                            500: '#947B63',
+                            600: '#755F4B',
+                            700: '#5A4839',
+                            800: '#3D3126',
+                            900: '#231B15',
+                        },
+                        navy: {
+                            700: '#263248',
+                            800: '#1B2433',
+                            900: '#101623',
+                            950: '#0A0E17',
+                        },
+                        amberGold: {
+                            300: '#FCD34D',
+                            400: '#F59E0B',
+                            500: '#D97706',
+                            600: '#B45309',
+                            700: '#92400E',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        cinzel: ['"Cinzel"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'classic': '0 4px 20px -2px rgba(45, 35, 25, 0.08), 0 2px 6px -1px rgba(45, 35, 25, 0.05)',
+                        'classic-lg': '0 14px 40px -6px rgba(45, 35, 25, 0.14), 0 4px 12px -2px rgba(45, 35, 25, 0.06)',
+                        'classic-dark': '0 18px 45px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -2px rgba(0, 0, 0, 0.35)',
+                        'inner-classic': 'inset 0 2px 4px 0 rgba(45, 35, 25, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Scrollbar styling for Light & Dark Modes */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4EFEA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D5C7B7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8A38E;
+        }
+
+        html.dark ::-webkit-scrollbar-track {
+            background: #0A0E17;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #263248;
+        }
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #3B4C6B;
+        }
+
+        /* Classic Desk Background Pattern */
+        .classic-pattern {
+            background-color: #FAF8F5;
+            background-image: radial-gradient(#D5C7B7 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        html.dark .classic-pattern {
+            background-color: #070B12;
+            background-image: radial-gradient(rgba(245, 158, 11, 0.12) 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+
+        /* Pulsing status dot */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.25); opacity: 0.25; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-beacon {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+
+        /* Smooth message entrance */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .message-animate {
+            animation: fadeSlideUp 0.22s ease-out forwards;
+        }
+
+        /* Rich markdown prose styling inside assistant messages */
+        .prose-chat p + p {
+            margin-top: 0.65rem;
+        }
+        .prose-chat h1, .prose-chat h2, .prose-chat h3 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-weight: 700;
+            margin-top: 0.85rem;
+            margin-bottom: 0.35rem;
+            line-height: 1.3;
+        }
+        .prose-chat h1 { font-size: 1.15rem; }
+        .prose-chat h2 { font-size: 1.05rem; }
+        .prose-chat h3 { font-size: 0.95rem; }
+        .prose-chat h1:first-child, .prose-chat h2:first-child, .prose-chat h3:first-child {
+            margin-top: 0;
+        }
+        .prose-chat ul, .prose-chat ol {
+            margin-top: 0.45rem;
+            margin-bottom: 0.55rem;
+            padding-left: 1.3rem;
+        }
+        .prose-chat ul { list-style-type: disc; }
+        .prose-chat ol { list-style-type: decimal; }
+        .prose-chat li + li {
+            margin-top: 0.25rem;
+        }
+        .prose-chat blockquote {
+            margin: 0.6rem 0;
+            padding: 0.4rem 0.75rem;
+            border-left: 3px solid #D97706;
+            background: rgba(217, 119, 6, 0.06);
+            border-radius: 0 0.375rem 0.375rem 0;
+            font-style: italic;
+        }
+        html.dark .prose-chat blockquote {
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .prose-chat hr {
+            margin: 0.75rem 0;
+            border: 0;
+            border-top: 1px solid #E8DFD5;
+        }
+        html.dark .prose-chat hr {
+            border-top-color: #263248;
+        }
+        .prose-chat table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.65rem 0;
+            font-size: 0.8125rem;
+            overflow-x: auto;
+            display: block;
+        }
+        .prose-chat th, .prose-chat td {
+            border: 1px solid #E8DFD5;
+            padding: 0.4rem 0.6rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .prose-chat th {
+            background-color: #F4EFEA;
+            font-weight: 600;
+        }
+        html.dark .prose-chat th, html.dark .prose-chat td {
+            border-color: #263248;
+        }
+        html.dark .prose-chat th {
+            background-color: #101623;
+            color: #FCD34D;
+        }
+    </style>
+</head>
+<body class="classic-pattern h-[100dvh] text-classic-900 dark:text-classic-100 font-sans flex flex-col overflow-hidden transition-colors duration-200 selection:bg-amberGold-500 selection:text-white">
+
+    <!-- Top Classic Header Bar -->
+    <header class="shrink-0 border-b border-classic-200/90 dark:border-navy-700/80 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md z-30 shadow-sm transition-colors duration-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
+
+            <!-- Brand & Crest -->
+            <div class="flex items-center space-x-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-navy-900 to-navy-800 dark:from-navy-800 dark:to-navy-950 text-amberGold-400 border border-amberGold-600/40 dark:border-amberGold-500/40 flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-5 h-5 text-amberGold-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center space-x-2">
+                        <h1 class="font-serif font-bold text-base sm:text-xl text-navy-900 dark:text-classic-50 tracking-wide truncate" th:text="${title}">The Grand Concierge</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-amberGold-500/10 dark:bg-amberGold-400/15 text-amberGold-700 dark:text-amberGold-300 border border-amberGold-600/20 dark:border-amberGold-400/30 shrink-0">
+                            Spring AI
+                        </span>
+                    </div>
+                    <p class="text-xs text-classic-600 dark:text-classic-400 font-medium truncate" th:text="${subtitle}">Classic Travel &amp; Order Desk</p>
+                </div>
+            </div>
+
+            <!-- Header Controls: Conversation ID, Theme Options, New Thread -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
+                <!-- Conversation-Id Selector Popover Trigger -->
+                <div class="relative">
+                    <button
+                        type="button"
+                        id="conversationMenuBtn"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        title="Manage Conversation-Id header"
+                        class="px-2.5 py-1.5 rounded-xl bg-classic-100/90 dark:bg-navy-950 hover:bg-classic-200/70 dark:hover:bg-navy-800 border border-classic-200 dark:border-navy-700 text-navy-900 dark:text-classic-100 text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer"
+                    >
+                        <span class="relative flex h-2 w-2 shrink-0">
+                            <span class="pulse-beacon absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600 dark:bg-emerald-400"></span>
+                        </span>
+                        <span class="hidden md:inline text-classic-500 dark:text-classic-400">ID:</span>
+                        <span id="activeConvBadge" class="font-mono font-semibold max-w-[92px] sm:max-w-[125px] truncate">conv-...</span>
+                        <svg class="w-3.5 h-3.5 text-classic-500 dark:text-classic-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Conversation-Id Dropdown / Popover -->
+                    <div
+                        id="conversationMenu"
+                        class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-navy-900 border border-classic-200 dark:border-navy-700 shadow-classic-lg dark:shadow-classic-dark p-3.5 z-50"
+                    >
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <p class="text-xs font-serif font-bold text-navy-900 dark:text-classic-50">Conversation Memory</p>
+                                <p class="text-[11px] text-classic-500 dark:text-classic-400">Sent via <code class="font-mono text-amberGold-700 dark:text-amberGold-300">Conversation-Id</code> header</p>
+                            </div>
+                            <button
+                                type="button"
+                                id="copyConvIdBtn"
+                                title="Copy Conversation-Id"
+                                class="px-2 py-1 rounded-lg text-[11px] font-medium bg-classic-100 dark:bg-navy-800 hover:bg-classic-200 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 transition-colors cursor-pointer"
+                            >
+                                Copy ID
+                            </button>
+                        </div>
+
+                        <!-- Set Custom Conversation-Id Form -->
+                        <form id="customConvForm" class="flex items-center gap-1.5 mb-3">
+                            <label for="customConvInput" class="sr-only">Conversation ID</label>
+                            <input
+                                type="text"
+                                id="customConvInput"
+                                placeholder="Enter or paste Conversation-Id..."
+                                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-mono bg-classic-50 dark:bg-navy-950 text-navy-900 dark:text-classic-100 placeholder-classic-400 dark:placeholder-classic-500 border border-classic-200 dark:border-navy-700 focus:outline-none focus:border-amberGold-500 dark:focus:border-amberGold-400"
+                            />
+                            <button
+                                type="submit"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 dark:bg-amberGold-500 text-amberGold-400 dark:text-navy-950 hover:bg-navy-800 dark:hover:bg-amberGold-400 transition-colors cursor-pointer shrink-0"
+                            >
+                                Use
+                            </button>
+                        </form>
+
+                        <!-- Recent Conversations List -->
+                        <div class="border-t border-classic-200/80 dark:border-navy-700/80 pt-2.5">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-classic-500 dark:text-classic-400">Recent Threads</span>
+                                <button
+                                    type="button"
+                                    id="newConvFromMenuBtn"
+                                    class="text-[11px] font-semibold text-amberGold-700 dark:text-amberGold-300 hover:underline cursor-pointer"
+                                >
+                                    + New Thread
+                                </button>
+                            </div>
+                            <div id="recentConversationsList" class="max-h-44 overflow-y-auto space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dark Mode Options Selector (Light / Auto / Dark) -->
+                <div role="group" aria-label="Theme options" class="inline-flex items-center p-0.5 rounded-xl bg-classic-100 dark:bg-navy-950 border border-classic-200 dark:border-navy-700 shadow-inner-classic">
+                    <button
+                        type="button"
+                        data-theme-option="light"
+                        title="Light mode"
+                        aria-label="Light mode"
+                        class="theme-option-btn px-2 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all duration-150 cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span class="hidden lg:inline">Light</span>
+                    </button>
+                    <button
+                        type="button"
+                        data-theme-option="system"
+                        title="Match system appearance"
+                        aria-label="System theme"
+                        class="theme-option-btn px-2 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all duration-150 cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span class="hidden lg:inline">Auto</span>
+                    </button>
+                    <button
+                        type="button"
+                        data-theme-option="dark"
+                        title="Dark mode"
+                        aria-label="Dark mode"
+                        class="theme-option-btn px-2 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all duration-150 cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <span class="hidden lg:inline">Dark</span>
+                    </button>
+                </div>
+
+                <!-- New Conversation / Reset Desk Button -->
+                <button
+                    type="button"
+                    id="newChatBtn"
+                    title="Start a new conversation with a fresh Conversation-Id"
+                    class="px-2.5 py-1.5 rounded-xl text-classic-700 dark:text-classic-200 hover:text-navy-900 dark:hover:text-white hover:bg-classic-100 dark:hover:bg-navy-800 border border-classic-200/80 dark:border-navy-700 transition-colors flex items-center space-x-1.5 text-xs font-medium cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span class="hidden sm:inline">New Chat</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 min-h-0 max-w-5xl w-full mx-auto p-3 sm:p-5 flex flex-col">
+
+        <!-- Outer Classic Card Framing -->
+        <div class="flex-1 min-h-0 bg-white dark:bg-navy-900/95 rounded-2xl shadow-classic-lg dark:shadow-classic-dark border border-classic-200/90 dark:border-navy-700/90 flex flex-col overflow-hidden relative transition-colors duration-200">
+
+            <!-- Classic Decorative Accent Trim (Top Gold Line) -->
+            <div class="h-1 shrink-0 bg-gradient-to-r from-amberGold-600 via-amberGold-400 to-amberGold-600"></div>
+
+            <!-- Messages Scroll Area -->
+            <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5 scroll-smooth">
+
+                <!-- Welcome Card -->
+                <div id="welcomeMessage" class="rounded-2xl border border-classic-200 dark:border-navy-700 bg-classic-50/90 dark:bg-navy-800/60 p-5 sm:p-6 shadow-sm transition-colors duration-200">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-navy-900 dark:bg-navy-950 text-amberGold-400 flex items-center justify-center shrink-0 border border-amberGold-600/40 dark:border-amberGold-500/40 shadow-sm mt-0.5">
+                            <svg class="w-5 h-5 text-amberGold-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <h2 class="font-serif font-bold text-base sm:text-lg text-navy-900 dark:text-classic-50">Welcome to the Concierge Desk</h2>
+                                <span class="text-[11px] text-classic-500 dark:text-amberGold-300/80 font-serif italic">Memory-Enabled Concierge</span>
+                            </div>
+                            <p class="text-sm text-classic-700 dark:text-classic-300 leading-relaxed font-sans">
+                                Good day! I remember context within your active <code class="px-1.5 py-0.5 rounded bg-white dark:bg-navy-900 border border-classic-200 dark:border-navy-700 font-mono text-xs text-navy-900 dark:text-amberGold-300">Conversation-Id</code> thread. Ask me to plan trips within your budget (flights, hotels, weather) or check customer orders and product inventory.
+                            </p>
+
+                            <!-- Quick Inquiry Chips -->
+                            <div class="mt-4 pt-4 border-t border-classic-200 dark:border-navy-700">
+                                <p class="text-[11px] font-semibold text-classic-600 dark:text-classic-400 uppercase tracking-wider mb-2.5 font-sans">Suggested Inquiries</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="sendQuickPrompt('Plan a trip from Delhi to Goa on 2026-08-21. My total budget for flight + one night hotel is ₹7000. What should I book, and what\'s the weather going to be like?')" class="quick-chip text-xs bg-white dark:bg-navy-900 hover:bg-classic-100 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 hover:border-amberGold-500/60 dark:hover:border-amberGold-400/60 px-3 py-1.5 rounded-lg shadow-sm transition-all duration-150 flex items-center space-x-1.5 cursor-pointer text-left">
+                                        <span>✈️</span>
+                                        <span>Delhi to Goa trip (₹7,000 budget)</span>
+                                    </button>
+                                    <button type="button" onclick="sendQuickPrompt('Check flights and weather in Goa for 2026-08-21')" class="quick-chip text-xs bg-white dark:bg-navy-900 hover:bg-classic-100 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 hover:border-amberGold-500/60 dark:hover:border-amberGold-400/60 px-3 py-1.5 rounded-lg shadow-sm transition-all duration-150 flex items-center space-x-1.5 cursor-pointer text-left">
+                                        <span>🌤️</span>
+                                        <span>Flights &amp; weather in Goa</span>
+                                    </button>
+                                    <button type="button" onclick="sendQuickPrompt('What is the status of order 1042?')" class="quick-chip text-xs bg-white dark:bg-navy-900 hover:bg-classic-100 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 hover:border-amberGold-500/60 dark:hover:border-amberGold-400/60 px-3 py-1.5 rounded-lg shadow-sm transition-all duration-150 flex items-center space-x-1.5 cursor-pointer text-left">
+                                        <span>📦</span>
+                                        <span>Order #1042 status</span>
+                                    </button>
+                                    <button type="button" onclick="sendQuickPrompt('What products are currently in stock?')" class="quick-chip text-xs bg-white dark:bg-navy-900 hover:bg-classic-100 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 hover:border-amberGold-500/60 dark:hover:border-amberGold-400/60 px-3 py-1.5 rounded-lg shadow-sm transition-all duration-150 flex items-center space-x-1.5 cursor-pointer text-left">
+                                        <span>📋</span>
+                                        <span>All products in stock</span>
+                                    </button>
+                                    <button type="button" onclick="sendQuickPrompt('Check the stock availability of Laptop Stand')" class="quick-chip text-xs bg-white dark:bg-navy-900 hover:bg-classic-100 dark:hover:bg-navy-700 text-navy-900 dark:text-classic-100 border border-classic-200 dark:border-navy-700 hover:border-amberGold-500/60 dark:hover:border-amberGold-400/60 px-3 py-1.5 rounded-lg shadow-sm transition-all duration-150 flex items-center space-x-1.5 cursor-pointer text-left">
+                                        <span>🔍</span>
+                                        <span>Stock for Laptop Stand</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Chat Bubbles Inserted Here -->
+            </div>
+
+            <!-- Scroll-to-Bottom Floating Button -->
+            <button
+                type="button"
+                id="scrollBottomBtn"
+                aria-label="Scroll to latest message"
+                class="hidden absolute right-5 bottom-36 sm:bottom-32 z-20 p-2.5 rounded-full bg-white dark:bg-navy-800 text-navy-900 dark:text-amberGold-400 border border-classic-200 dark:border-navy-700 shadow-lg hover:scale-105 transition-all duration-150 cursor-pointer"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+            </button>
+
+            <!-- Thinking / Typing Indicator -->
+            <div id="typingIndicator" class="hidden shrink-0 px-5 py-2.5 bg-classic-50/80 dark:bg-navy-800/70 border-t border-classic-200/80 dark:border-navy-700/80 flex items-center space-x-3">
+                <div class="w-6 h-6 rounded-full bg-navy-900 dark:bg-navy-950 text-amberGold-400 flex items-center justify-center text-xs border border-amberGold-600/30">
+                    <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span id="typingStatusText" class="text-xs font-serif italic text-classic-700 dark:text-classic-300">The Concierge is consulting the ledger</span>
+                    <span class="inline-flex space-x-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amberGold-600 dark:bg-amberGold-400 animate-bounce" style="animation-delay: 0ms"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amberGold-600 dark:bg-amberGold-400 animate-bounce" style="animation-delay: 150ms"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amberGold-600 dark:bg-amberGold-400 animate-bounce" style="animation-delay: 300ms"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Input Area / Correspondence Tray -->
+            <div class="shrink-0 border-t border-classic-200 dark:border-navy-700/90 bg-classic-50/70 dark:bg-navy-950/60 p-3 sm:p-4 transition-colors duration-200">
+                <form id="chatForm" class="flex items-end gap-2.5">
+
+                    <!-- Auto-Expanding Textarea Field -->
+                    <div class="flex-1 relative bg-white dark:bg-navy-900 rounded-xl border border-classic-200 dark:border-navy-700 focus-within:border-amberGold-500 dark:focus-within:border-amberGold-400 focus-within:ring-2 focus-within:ring-amberGold-500/20 dark:focus-within:ring-amberGold-400/20 transition-all shadow-inner-classic">
+                        <label for="messageInput" class="sr-only">Message input</label>
+                        <textarea
+                            id="messageInput"
+                            rows="2"
+                            maxlength="4000"
+                            placeholder="Pen your message or travel inquiry here... (Enter to send, Shift+Enter for new line)"
+                            class="w-full resize-none px-3.5 py-2.5 pr-16 text-sm text-navy-900 dark:text-classic-100 placeholder-classic-400 dark:placeholder-classic-500 focus:outline-none bg-transparent font-sans leading-relaxed overflow-y-auto"
+                            style="min-height: 52px; max-height: 160px;"
+                        ></textarea>
+                        <div class="absolute right-2.5 bottom-2 flex items-center space-x-1.5">
+                            <span id="charCounter" class="text-[10px] font-mono text-classic-400 dark:text-classic-500 hidden">0/4000</span>
+                            <button
+                                type="button"
+                                id="clearInputBtn"
+                                title="Clear draft"
+                                aria-label="Clear draft"
+                                class="hidden p-1 rounded-md text-classic-400 hover:text-navy-900 dark:hover:text-white hover:bg-classic-100 dark:hover:bg-navy-800 transition-colors cursor-pointer"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Send Button -->
+                    <button
+                        type="submit"
+                        id="sendBtn"
+                        disabled
+                        class="px-4 sm:px-5 h-[52px] rounded-xl bg-navy-900 hover:bg-navy-800 active:bg-navy-950 dark:bg-amberGold-500 dark:hover:bg-amberGold-400 dark:active:bg-amberGold-600 text-amberGold-400 dark:text-navy-950 font-serif font-semibold text-sm border border-amberGold-600/40 dark:border-amberGold-400/50 shadow-md hover:shadow-lg transition-all duration-150 flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
+                    >
+                        <span class="hidden sm:inline">Send</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Input Footer Hints -->
+                <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-classic-500 dark:text-classic-400 px-1 font-sans">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-amberGold-500"></span>
+                        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-navy-800 border border-classic-200 dark:border-navy-700 font-mono text-[10px] text-classic-700 dark:text-classic-300">Enter ↵</kbd> to dispatch</span>
+                        <span class="hidden sm:inline">&bull; <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-navy-800 border border-classic-200 dark:border-navy-700 font-mono text-[10px] text-classic-700 dark:text-classic-300">Shift + Enter</kbd> for new line</span>
+                    </div>
+                    <div class="text-right hidden sm:flex items-center space-x-1.5 truncate">
+                        <span>POST <strong class="text-navy-900 dark:text-amberGold-300 font-mono">/chat</strong></span>
+                        <span>&bull;</span>
+                        <span>Header <strong id="footerConvId" class="text-navy-900 dark:text-amberGold-300 font-mono">Conversation-Id</strong></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Classic Footer -->
+    <footer class="shrink-0 py-2.5 text-center text-[11px] text-classic-500 dark:text-classic-400 border-t border-classic-200/60 dark:border-navy-800/80 bg-white/60 dark:bg-navy-900/60 transition-colors duration-200">
+        <p class="font-serif">The Grand Concierge &bull; Powered by Spring AI &bull; <span th:text="${#temporals.createNow().getYear()}">2026</span></p>
+    </footer>
+
+    <!-- Client-side Interaction Script -->
+    <script>
+        const THEME_STORAGE_KEY = 'concierge-theme';
+        const ACTIVE_CONV_STORAGE_KEY = 'concierge-active-conversation-id';
+        const THREADS_STORAGE_KEY = 'concierge-conversations-v1';
+        const MAX_SAVED_THREADS = 12;
+
+        const themeButtons = document.querySelectorAll('.theme-option-btn');
+        const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const clearInputBtn = document.getElementById('clearInputBtn');
+        const charCounter = document.getElementById('charCounter');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+
+        // Conversation-Id UI elements
+        const conversationMenuBtn = document.getElementById('conversationMenuBtn');
+        const conversationMenu = document.getElementById('conversationMenu');
+        const activeConvBadge = document.getElementById('activeConvBadge');
+        const footerConvId = document.getElementById('footerConvId');
+        const copyConvIdBtn = document.getElementById('copyConvIdBtn');
+        const customConvForm = document.getElementById('customConvForm');
+        const customConvInput = document.getElementById('customConvInput');
+        const recentConversationsList = document.getElementById('recentConversationsList');
+        const newConvFromMenuBtn = document.getElementById('newConvFromMenuBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+
+        let isSending = false;
+        let activeConversationId = '';
+
+        // ==========================================
+        // Dark Mode Options (Light / Auto / Dark)
+        // ==========================================
+        function getSavedTheme() {
+            try {
+                return localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+            } catch (e) {
+                return 'system';
+            }
+        }
+
+        function applyTheme(mode) {
+            const validMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
+            const shouldUseDark = validMode === 'dark' || (validMode === 'system' && darkMediaQuery.matches);
+
+            document.documentElement.classList.toggle('dark', shouldUseDark);
+
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, validMode);
+            } catch (e) {
+                // Ignore storage access errors
+            }
+
+            themeButtons.forEach((btn) => {
+                const isActive = btn.dataset.themeOption === validMode;
+                btn.setAttribute('aria-pressed', String(isActive));
+                if (isActive) {
+                    btn.className = 'theme-option-btn px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-all duration-150 cursor-pointer bg-white dark:bg-navy-800 text-navy-900 dark:text-amberGold-300 shadow-sm border border-classic-200/80 dark:border-amberGold-500/30';
+                } else {
+                    btn.className = 'theme-option-btn px-2 py-1.5 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all duration-150 cursor-pointer text-classic-600 dark:text-classic-400 hover:text-navy-900 dark:hover:text-classic-100 border border-transparent';
+                }
+            });
+        }
+
+        themeButtons.forEach((btn) => {
+            btn.addEventListener('click', () => applyTheme(btn.dataset.themeOption));
+        });
+
+        darkMediaQuery.addEventListener('change', () => {
+            if (getSavedTheme() === 'system') {
+                applyTheme('system');
+            }
+        });
+
+        applyTheme(getSavedTheme());
+
+        // ==========================================
+        // Conversation-Id Header & Thread Management
+        // ==========================================
+        function generateConversationId() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return 'conv-' + window.crypto.randomUUID().slice(0, 8);
+            }
+            return 'conv-' + Math.random().toString(36).substring(2, 10);
+        }
+
+        function loadThreadsStore() {
+            try {
+                const raw = localStorage.getItem(THREADS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveThreadsStore(store) {
+            try {
+                const entries = Object.entries(store)
+                    .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+                    .slice(0, MAX_SAVED_THREADS);
+                localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function persistMessageToThread(convId, role, text, time, isError = false) {
+            const store = loadThreadsStore();
+            if (!store[convId]) {
+                store[convId] = {
+                    id: convId,
+                    title: role === 'user' ? text.slice(0, 42) : 'Conversation',
+                    updatedAt: Date.now(),
+                    messages: []
+                };
+            }
+            if (role === 'user' && (!store[convId].messages || store[convId].messages.length === 0)) {
+                store[convId].title = text.slice(0, 48);
+            }
+            store[convId].updatedAt = Date.now();
+            store[convId].messages.push({ role, text, time, isError });
+            saveThreadsStore(store);
+            renderRecentConversations();
+        }
+
+        function renderThreadMessages(convId) {
+            messagesContainer.querySelectorAll('.message-bubble').forEach(el => el.remove());
+            const store = loadThreadsStore();
+            const thread = store[convId];
+            if (thread && Array.isArray(thread.messages)) {
+                thread.messages.forEach(msg => {
+                    if (msg.role === 'user') {
+                        appendUserMessage(msg.text, msg.time, false);
+                    } else {
+                        appendAssistantMessage(msg.text, Boolean(msg.isError), null, msg.time, false);
+                    }
+                });
+            }
+            scrollBottomBtn.classList.add('hidden');
+            scrollToBottom(false);
+        }
+
+        function setActiveConversation(convId) {
+            const cleaned = (convId || '').trim() || generateConversationId();
+            activeConversationId = cleaned;
+
+            try {
+                localStorage.setItem(ACTIVE_CONV_STORAGE_KEY, cleaned);
+            } catch (e) {
+                // Ignore storage errors
+            }
+
+            activeConvBadge.textContent = cleaned;
+            activeConvBadge.title = cleaned;
+            footerConvId.textContent = `Conversation-Id: ${cleaned}`;
+            customConvInput.value = cleaned;
+
+            renderThreadMessages(cleaned);
+            renderRecentConversations();
+        }
+
+        function startNewConversation() {
+            const freshId = generateConversationId();
+            setActiveConversation(freshId);
+            closeConversationMenu();
+            messageInput.focus();
+        }
+
+        function deleteThread(convId) {
+            const store = loadThreadsStore();
+            delete store[convId];
+            saveThreadsStore(store);
+            if (convId === activeConversationId) {
+                startNewConversation();
+            } else {
+                renderRecentConversations();
+            }
+        }
+
+        function renderRecentConversations() {
+            const store = loadThreadsStore();
+            const threads = Object.values(store).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+            if (threads.length === 0) {
+                recentConversationsList.innerHTML = `<p class="text-[11px] text-classic-400 dark:text-classic-500 py-2 text-center italic">No saved threads yet. Send a message to begin.</p>`;
+                return;
+            }
+
+            recentConversationsList.innerHTML = '';
+            threads.forEach((thread) => {
+                const isCurrent = thread.id === activeConversationId;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-xs transition-colors ${
+                    isCurrent
+                        ? 'bg-amberGold-500/10 dark:bg-amberGold-400/15 border border-amberGold-500/30'
+                        : 'hover:bg-classic-100 dark:hover:bg-navy-800 border border-transparent'
+                }`;
+
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = 'flex-1 min-w-0 text-left cursor-pointer';
+                selectBtn.innerHTML = `
+                    <div class="font-medium text-navy-900 dark:text-classic-100 truncate">${escapeHtml(thread.title || thread.id)}</div>
+                    <div class="text-[10px] font-mono text-classic-500 dark:text-classic-400 truncate">${escapeHtml(thread.id)} &bull; ${(thread.messages || []).length} msgs</div>
+                `;
+                selectBtn.addEventListener('click', () => {
+                    setActiveConversation(thread.id);
+                    closeConversationMenu();
+                    messageInput.focus();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Remove thread from local history';
+                delBtn.className = 'p-1 rounded text-classic-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer shrink-0';
+                delBtn.innerHTML = `
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                `;
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteThread(thread.id);
+                });
+
+                row.appendChild(selectBtn);
+                row.appendChild(delBtn);
+                recentConversationsList.appendChild(row);
+            });
+        }
+
+        function closeConversationMenu() {
+            conversationMenu.classList.add('hidden');
+            conversationMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        conversationMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = conversationMenu.classList.contains('hidden');
+            conversationMenu.classList.toggle('hidden', !isHidden);
+            conversationMenuBtn.setAttribute('aria-expanded', String(isHidden));
+            if (isHidden) {
+                renderRecentConversations();
+                customConvInput.value = activeConversationId;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!conversationMenu.classList.contains('hidden') && !conversationMenu.contains(e.target) && !conversationMenuBtn.contains(e.target)) {
+                closeConversationMenu();
+            }
+        });
+
+        customConvForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = customConvInput.value.trim();
+            if (!entered) return;
+            setActiveConversation(entered);
+            closeConversationMenu();
+            messageInput.focus();
+        });
+
+        copyConvIdBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(activeConversationId).then(() => {
+                const orig = copyConvIdBtn.textContent;
+                copyConvIdBtn.textContent = 'Copied!';
+                setTimeout(() => { copyConvIdBtn.textContent = orig; }, 1500);
+            }).catch(() => {});
+        });
+
+        newConvFromMenuBtn.addEventListener('click', startNewConversation);
+        newChatBtn.addEventListener('click', () => {
+            if (!isSending) startNewConversation();
+        });
+
+        // Initialize Conversation-Id on load
+        (function initConversation() {
+            let initialId = '';
+            try {
+                initialId = localStorage.getItem(ACTIVE_CONV_STORAGE_KEY) || '';
+            } catch (e) {
+                initialId = '';
+            }
+            setActiveConversation(initialId || generateConversationId());
+        })();
+
+        // ==========================================
+        // Auto-Expanding Textarea Behavior
+        // ==========================================
+        function updateInputControls() {
+            const length = messageInput.value.length;
+            const hasContent = messageInput.value.trim().length > 0;
+
+            sendBtn.disabled = isSending || !hasContent;
+            clearInputBtn.classList.toggle('hidden', length === 0 || isSending);
+            charCounter.classList.toggle('hidden', length === 0);
+            charCounter.textContent = `${length}/4000`;
+        }
+
+        function autoResizeTextarea() {
+            messageInput.style.height = 'auto';
+            const nextHeight = Math.min(Math.max(messageInput.scrollHeight, 52), 160);
+            messageInput.style.height = `${nextHeight}px`;
+        }
+
+        messageInput.addEventListener('input', () => {
+            autoResizeTextarea();
+            updateInputControls();
+        });
+
+        clearInputBtn.addEventListener('click', () => {
+            messageInput.value = '';
+            autoResizeTextarea();
+            updateInputControls();
+            messageInput.focus();
+        });
+
+        // Keyboard handler: Enter to send, Shift+Enter for new line
+        messageInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                if (!isSending && messageInput.value.trim()) {
+                    chatForm.requestSubmit ? chatForm.requestSubmit() : chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+            }
+        });
+
+        messageInput.focus();
+        updateInputControls();
+
+        // ==========================================
+        // Scroll Management
+        // ==========================================
+        function scrollToBottom(smooth = true) {
+            messagesContainer.scrollTo({
+                top: messagesContainer.scrollHeight,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+        }
+
+        messagesContainer.addEventListener('scroll', () => {
+            const distanceFromBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight;
+            scrollBottomBtn.classList.toggle('hidden', distanceFromBottom < 120);
+        });
+
+        scrollBottomBtn.addEventListener('click', () => scrollToBottom(true));
+
+        // ==========================================
+        // Quick Prompt
+        // ==========================================
+        window.sendQuickPrompt = function (promptText) {
+            if (isSending) return;
+            messageInput.value = promptText;
+            autoResizeTextarea();
+            updateInputControls();
+            chatForm.requestSubmit ? chatForm.requestSubmit() : chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        };
+
+        // ==========================================
+        // Safe Markdown & Message Formatting
+        // ==========================================
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatInlineMarkdown(text) {
+            const inlineCodes = [];
+            let out = text.replace(/`([^`]+)`/g, (_, code) => {
+                const token = `@@INLINECODE_${inlineCodes.length}@@`;
+                inlineCodes.push(`<code class="bg-classic-100 dark:bg-navy-950 text-classic-800 dark:text-amberGold-300 px-1.5 py-0.5 rounded font-mono text-xs border border-classic-200 dark:border-navy-700">${code}</code>`);
+                return token;
+            });
+
+            out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            out = out.replace(/(^|[^*])\*([^*]+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+            inlineCodes.forEach((html, idx) => {
+                out = out.replace(`@@INLINECODE_${idx}@@`, html);
+            });
+            return out;
+        }
+
+        function parseTableBlock(lines) {
+            if (lines.length < 2) return null;
+            const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+            const sepCells = splitRow(lines[1]);
+            const isSeparator = sepCells.length > 0 && sepCells.every(c => /^:?-{3,}:?$/.test(c));
+            if (!isSeparator) return null;
+
+            const headers = splitRow(lines[0]);
+            const rows = lines.slice(2).map(splitRow);
+
+            let html = '<table><thead><tr>';
+            headers.forEach(h => {
+                html += `<th>${formatInlineMarkdown(h)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                headers.forEach((_, idx) => {
+                    html += `<td>${formatInlineMarkdown(row[idx] || '')}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function formatMessage(rawText) {
+            const normalized = String(rawText || '').replace(/\r\n/g, '\n');
+
+            const codeBlocks = [];
+            const withPlaceholders = normalized.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+                const token = `@@CODEBLOCK_${codeBlocks.length}@@`;
+                const langLabel = lang ? `<div class="text-[10px] uppercase tracking-wider text-classic-400 dark:text-classic-400 mb-1 font-mono">${escapeHtml(lang)}</div>` : '';
+                codeBlocks.push(`<pre class="my-2 p-3 rounded-xl bg-classic-100 dark:bg-navy-950 border border-classic-200 dark:border-navy-700 overflow-x-auto text-xs font-mono text-navy-900 dark:text-classic-100 leading-relaxed">${langLabel}<code>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+                return `\n${token}\n`;
+            });
+
+            const escaped = escapeHtml(withPlaceholders);
+            const lines = escaped.split('\n');
+            const blocks = [];
+            let i = 0;
+
+            while (i < lines.length) {
+                const line = lines[i];
+                const trimmed = line.trim();
+
+                if (!trimmed) {
+                    i++;
+                    continue;
+                }
+
+                const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+                if (codeMatch) {
+                    blocks.push(codeBlocks[Number(codeMatch[1])]);
+                    i++;
+                    continue;
+                }
+
+                if (/^([-*_]){3,}$/.test(trimmed)) {
+                    blocks.push('<hr/>');
+                    i++;
+                    continue;
+                }
+
+                const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+                if (headingMatch) {
+                    const level = headingMatch[1].length;
+                    blocks.push(`<h${level}>${formatInlineMarkdown(headingMatch[2])}</h${level}>`);
+                    i++;
+                    continue;
+                }
+
+                if (trimmed.includes('|') && i + 1 < lines.length && lines[i + 1].trim().includes('|')) {
+                    const tableLines = [];
+                    let j = i;
+                    while (j < lines.length && lines[j].trim().includes('|')) {
+                        tableLines.push(lines[j]);
+                        j++;
+                    }
+                    const tableHtml = parseTableBlock(tableLines);
+                    if (tableHtml) {
+                        blocks.push(tableHtml);
+                        i = j;
+                        continue;
+                    }
+                }
+
+                if (trimmed.startsWith('&gt; ')) {
+                    const quoteLines = [];
+                    while (i < lines.length && lines[i].trim().startsWith('&gt; ')) {
+                        quoteLines.push(formatInlineMarkdown(lines[i].trim().slice(5)));
+                        i++;
+                    }
+                    blocks.push(`<blockquote>${quoteLines.join('<br/>')}</blockquote>`);
+                    continue;
+                }
+
+                if (/^[-*]\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+                        items.push(`<li>${formatInlineMarkdown(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+                        i++;
+                    }
+                    blocks.push(`<ul>${items.join('')}</ul>`);
+                    continue;
+                }
+
+                if (/^\d+\.\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+                        items.push(`<li>${formatInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
+                        i++;
+                    }
+                    blocks.push(`<ol>${items.join('')}</ol>`);
+                    continue;
+                }
+
+                const paraLines = [];
+                while (
+                    i < lines.length &&
+                    lines[i].trim() !== '' &&
+                    !/^@@CODEBLOCK_(\d+)@@$/.test(lines[i].trim()) &&
+                    !/^(#{1,3})\s+/.test(lines[i].trim()) &&
+                    !/^([-*_]){3,}$/.test(lines[i].trim()) &&
+                    !/^[-*]\s+/.test(lines[i].trim()) &&
+                    !/^\d+\.\s+/.test(lines[i].trim()) &&
+                    !lines[i].trim().startsWith('&gt; ')
+                ) {
+                    paraLines.push(formatInlineMarkdown(lines[i]));
+                    i++;
+                }
+                blocks.push(`<p>${paraLines.join('<br/>')}</p>`);
+            }
+
+            return blocks.join('');
+        }
+
+        // ==========================================
+        // Render Chat Messages
+        // ==========================================
+        function appendUserMessage(text, customTime = null, shouldPersist = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-bubble message-animate flex justify-end';
+
+            const time = customTime || getCurrentTime();
+            const safeFormatted = escapeHtml(text).replace(/\n/g, '<br/>');
+
+            wrapper.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] flex flex-col items-end">
+                    <div class="flex items-center space-x-1.5 mb-1 px-1">
+                        <span class="text-[11px] font-semibold text-classic-500 dark:text-classic-400 uppercase tracking-wider font-sans">You</span>
+                        <span class="text-[10px] text-classic-400 dark:text-classic-500 font-sans">${time}</span>
+                    </div>
+                    <div class="bg-navy-900 dark:bg-amberGold-500 text-classic-50 dark:text-navy-950 px-4 py-3 rounded-2xl rounded-tr-sm border border-navy-800 dark:border-amberGold-400 shadow-sm text-sm font-sans leading-relaxed break-words">
+                        ${safeFormatted}
+                    </div>
+                </div>
+            `;
+
+            messagesContainer.appendChild(wrapper);
+            if (shouldPersist) {
+                persistMessageToThread(activeConversationId, 'user', text, time, false);
+            }
+            scrollToBottom();
+        }
+
+        function appendAssistantMessage(text, isError = false, retryPrompt = null, customTime = null, shouldPersist = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-bubble message-animate flex justify-start';
+
+            const time = customTime || getCurrentTime();
+            const bubbleBg = isError
+                ? 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800/70 text-red-900 dark:text-red-200'
+                : 'bg-white dark:bg-navy-800/90 border-classic-200 dark:border-navy-700 text-navy-900 dark:text-classic-100';
+            const iconBg = isError
+                ? 'bg-red-700 text-white border-red-600'
+                : 'bg-navy-900 dark:bg-navy-950 text-amberGold-400 border-amberGold-600/40 dark:border-amberGold-500/40';
+
+            const messageId = 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+            wrapper.innerHTML = `
+                <div class="max-w-[92%] sm:max-w-[82%] flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full ${iconBg} border flex items-center justify-center shrink-0 shadow-sm mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col">
+                        <div class="flex items-center space-x-2 mb-1 px-1">
+                            <span class="text-xs font-serif font-bold text-navy-900 dark:text-classic-50">The Concierge</span>
+                            <span class="text-[10px] text-classic-400 dark:text-classic-500 font-sans">${time}</span>
+                        </div>
+                        <div class="${bubbleBg} border rounded-2xl rounded-tl-sm p-4 shadow-sm text-sm font-sans leading-relaxed break-words relative">
+                            <div id="${messageId}" class="prose-chat">
+                                ${formatMessage(text)}
+                            </div>
+                            <div class="mt-2.5 pt-2 border-t border-classic-100 dark:border-navy-700/80 flex items-center justify-end space-x-2">
+                                ${isError && retryPrompt ? `
+                                    <button type="button" class="retry-btn text-[11px] text-red-700 dark:text-red-300 hover:text-red-900 dark:hover:text-white flex items-center space-x-1 py-0.5 px-2 rounded hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                        </svg>
+                                        <span>Retry</span>
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="copyToClipboard('${messageId}', this)" class="text-[11px] text-classic-500 dark:text-classic-400 hover:text-navy-900 dark:hover:text-amberGold-300 flex items-center space-x-1 py-0.5 px-2 rounded hover:bg-classic-100 dark:hover:bg-navy-700/70 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                    <span class="copy-label">Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (isError && retryPrompt) {
+                const retryBtn = wrapper.querySelector('.retry-btn');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', () => sendQuickPrompt(retryPrompt));
+                }
+            }
+
+            messagesContainer.appendChild(wrapper);
+            if (shouldPersist && !isError) {
+                persistMessageToThread(activeConversationId, 'assistant', text, time, false);
+            }
+            scrollToBottom();
+        }
+
+        // Copy message text helper
+        window.copyToClipboard = function (elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.innerText || el.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const label = btn.querySelector('.copy-label');
+                const originalText = label.textContent;
+                label.textContent = 'Copied!';
+                label.classList.add('text-emerald-700', 'dark:text-emerald-400', 'font-semibold');
+                setTimeout(() => {
+                    label.textContent = originalText;
+                    label.classList.remove('text-emerald-700', 'dark:text-emerald-400', 'font-semibold');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        };
+
+        // ==========================================
+        // Form Submission Handler -> /chat API with Conversation-Id Header
+        // ==========================================
+        chatForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (isSending) return;
+
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            const requestConversationId = activeConversationId;
+            appendUserMessage(message);
+
+            isSending = true;
+            messageInput.value = '';
+            autoResizeTextarea();
+            messageInput.disabled = true;
+            updateInputControls();
+
+            const typingStatusText = document.getElementById('typingStatusText');
+            const startedAt = Date.now();
+            typingStatusText.textContent = 'The Concierge is consulting the ledger';
+            typingIndicator.classList.remove('hidden');
+            const elapsedTimer = setInterval(() => {
+                const secs = Math.floor((Date.now() - startedAt) / 1000);
+                if (secs >= 3) {
+                    typingStatusText.textContent = `The Concierge is consulting the ledger (${secs}s)`;
+                }
+            }, 1000);
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json, text/plain',
+                        'Conversation-Id': requestConversationId
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    let errorDetail = `Status code ${response.status} (${response.statusText})`;
+                    try {
+                        const errJson = await response.json();
+                        if (errJson.error) errorDetail = errJson.error;
+                    } catch (_) {
+                        const errText = await response.text();
+                        if (errText) errorDetail = errText;
+                    }
+                    throw new Error(errorDetail);
+                }
+
+                const contentType = response.headers.get('content-type') || '';
+                let replyText = '';
+
+                if (contentType.includes('application/json')) {
+                    const data = await response.json();
+                    replyText = data.response || JSON.stringify(data);
+                } else {
+                    replyText = await response.text();
+                }
+
+                // Only append into active view if the user didn't switch threads mid-flight
+                if (activeConversationId === requestConversationId) {
+                    appendAssistantMessage(replyText);
+                } else {
+                    persistMessageToThread(requestConversationId, 'assistant', replyText, getCurrentTime(), false);
+                }
+
+            } catch (error) {
+                console.error('Chat API Error:', error);
+                if (activeConversationId === requestConversationId) {
+                    appendAssistantMessage(
+                        `We encountered an issue dispatching your request to the /chat API:\n\n${error.message}\n\nPlease verify that the Spring AI service and underlying model endpoint are active and reachable.`,
+                        true,
+                        message
+                    );
+                }
+            } finally {
+                clearInterval(elapsedTimer);
+                typingStatusText.textContent = 'The Concierge is consulting the ledger';
+                isSending = false;
+                typingIndicator.classList.add('hidden');
+                messageInput.disabled = false;
+                updateInputControls();
+                messageInput.focus();
+                scrollToBottom();
+            }
+        });
+    </script>
+</body>
+</html>

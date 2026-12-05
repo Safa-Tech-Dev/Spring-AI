@@ -1,0 +1,21 @@
+/* Design tokens, reset and base typography */
+:root {
+  --bg: #f3f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+  --primary: #2563eb; --primary-dark: #1d4ed8; --accent: #06b6d4;
+  --ok: #16a34a; --err: #dc2626; --chip: #eef2ff; --chip-text: #3730a3;
+  --shadow: 0 12px 32px rgba(15, 23, 42, .10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220; --card: #121c33; --text: #e5e7eb; --muted: #94a3b8; --border: #23324f;
+    --chip: #1e2a4a; --chip-text: #c7d2fe; --shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5;
+}

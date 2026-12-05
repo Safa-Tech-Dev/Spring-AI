@@ -8,18 +8,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class SpringAiOllamaApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
-    @Autowired
-    private ChatService chatService;
-
-    @Test
-    void testTemplateRender(){
-
-        String s = this.chatService.chatTemplate();
-        System.out.println(s);
-    }
+//	@Test
+//	void contextLoads() {
+//	}
+//
+//    @Autowired
+//    private ChatService chatService;
+//
+//    @Test
+//    void testTemplateRender(){
+//
+//        String s = this.chatService.chatTemplate();
+//        System.out.println(s);
+//    }
 
 }

@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: audio-to-transcript
+  ai:
+    openai:
+      base-url: http://localhost:12434/engines
+      api-key: docker
+      #      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: ai/qwen3:4b
+server:
+  port: 8083

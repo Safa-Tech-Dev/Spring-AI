@@ -1,0 +1,3 @@
+Extract concise, faithful bullet-point notes from this part of a video transcript.
+Keep all important facts, names, numbers, steps and conclusions.
+Output only bullet points.

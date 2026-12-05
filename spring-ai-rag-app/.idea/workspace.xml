@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="922cb7ae-b44c-46aa-b636-21dfc05f85aa" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../chatclient-api/src/main/java/com/spring/ollama/helper/Helper.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../spring-ai-chatmemory/src/main/java/com/spring/ollama/service/ChatService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../spring-ai-chatmemory/src/main/java/com/spring/ollama/service/ChatServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../spring-ai-chatmemory/src/main/resources/prompts/system-message.st" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../spring-ai-chatmemory/src/main/resources/prompts/user-message.st" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../chatclient-api/src/main/java/com/spring/ollama/service/ChatService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../chatclient-api/src/main/java/com/spring/ollama/service/ChatService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../chatclient-api/src/main/java/com/spring/ollama/service/ChatServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../chatclient-api/src/main/java/com/spring/ollama/service/ChatServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../chatclient-api/src/test/java/com/spring/ollama/SpringAiOllamaApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/../chatclient-api/src/test/java/com/spring/ollama/SpringAiOllamaApplicationTests.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;MdSaddamkhan12&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Safa-Tech-Dev/Spring-AI.git&quot;,
+    &quot;accountId&quot;: &quot;4dcdd57c-d787-439a-bb02-9b5dc2fb0b07&quot;
+  }
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3ADyZsXdJbTkwsIUBNwVvpxTmYK" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.SpringAiOllamaApplication (1).executor": "Run",
+    "Application.SpringAiOllamaApplication.executor": "Run",
+    "Application.com.spring.ollama.SpringAiOllamaApplication.executor": "Run",
+    "JUnit.SpringAiOllamaApplicationTests.testTemplateRender.executor": "Run",
+    "Maven.spring-ai-ollama [clean,install].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/spring-ai/spring-ai-rag-app",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\spring-ai\spring-ai-chatmemory\src\main\resources" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Application.com.spring.ollama.SpringAiOllamaApplication">
+    <configuration name="SpringAiChatMemoryApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.spring.ollama.SpringAiChatMemoryApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.spring.ollama.service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SpringAiOllamaApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.spring.ollama.SpringAiOllamaApplication" />
+      <module name="spring-ai-chatclient-advisor" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.spring.ollama.service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="com.spring.ollama.SpringAiOllamaApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.spring.ollama.SpringAiOllamaApplication" />
+      <module name="spring-ai-memory-app" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.spring.ollama.service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="GroovyScriptRunConfiguration" factoryName="Groovy">
+      <setting name="path" value="" />
+      <setting name="vmparams" value="" />
+      <setting name="params" value="" />
+      <setting name="workDir" value="file://$PROJECT_DIR$" />
+      <setting name="debug" value="false" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SpringAiOllamaApplicationTests.testTemplateRender" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="spring-ai-chatclient-advisor" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.spring.ollama.service.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.spring.ollama" />
+      <option name="MAIN_CLASS_NAME" value="com.spring.ollama.SpringAiOllamaApplicationTests" />
+      <option name="METHOD_NAME" value="testTemplateRender" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.com.spring.ollama.SpringAiOllamaApplication" />
+        <item itemvalue="Application.SpringAiChatMemoryApplication" />
+        <item itemvalue="JUnit.SpringAiOllamaApplicationTests.testTemplateRender" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="922cb7ae-b44c-46aa-b636-21dfc05f85aa" name="Changes" comment="" />
+      <created>1772141493710</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1772141493710</updated>
+    </task>
+    <servers />
+  </component>
+</project>

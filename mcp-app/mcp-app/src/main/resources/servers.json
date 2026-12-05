@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "D:\\spring-ai\\mcp",
+        "D:\\spring-ai\\personal-data"
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="spring-ai-chatclient-advisor" />
+        <module name="spring-ai-ollama" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="Cloud-Gateway" target="21" />
+      <module name="spring-ai-memory-app (1)" target="21" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="Cloud-Gateway" options="-parameters" />
+      <module name="spring-ai-chatclient-advisor" options="-parameters" />
+      <module name="spring-ai-memory-app" options="-parameters" />
+      <module name="spring-ai-memory-app (1)" options="-parameters" />
+      <module name="spring-ai-ollama" options="-parameters" />
+    </option>
+  </component>
+</project>

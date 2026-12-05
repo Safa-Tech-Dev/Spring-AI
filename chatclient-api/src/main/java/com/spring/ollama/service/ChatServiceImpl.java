@@ -6,11 +6,13 @@ import org.springframework.ai.chat.prompt.ChatPromptTemplate;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
+import org.springframework.ai.document.Document;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
-
+import org.springframework.ai.vectorstore.VectorStore;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -23,15 +25,18 @@ public class ChatServiceImpl implements ChatService{
     @Value("classpath:/prompts/system-message.st")
     private Resource systemMessage;
 
+    private VectorStore vectorStore;
+
 //    public ChatServiceImpl(){
 //
 //    }
 ////    public ChatServiceImpl(ChatClient.Builder builder) {
 //        this.chatClient = builder.build();
 //    }
-    public ChatServiceImpl(ChatClient chatClient){
+    public ChatServiceImpl(ChatClient chatClient, VectorStore vectorStore){
 
         this.chatClient = chatClient;
+        this.vectorStore = vectorStore;
     }
 
 //    @Override
@@ -122,5 +127,13 @@ public class ChatServiceImpl implements ChatService{
                 .user(user -> user.text(this.userMessage).param("concept", query))
                 .stream()
                 .content();
+    }
+
+    @Override
+    public void saveData(List<String> list) {
+
+        List<Document> documentList = list.stream().map(Document::new).toList();
+        this.vectorStore.add(documentList);
+
     }
 }
